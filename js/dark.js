@@ -31,7 +31,7 @@
   const L = { x: W / 2, y: H / 2, tx: W / 2, ty: H / 2 };
   let state = 'menu', found = new Set(), prog = {}, t = 0, last = 0, visible = true;
   let flick = 0, nextFlick = 8, nextWatch = 5, nextWhisper = 12, watchers = [], sparks = [];
-  let scare = 0, shake = 0, lit = 0, hintT = 0, idle = 0, msgT = 0, whisperT = 0;
+  let jsT = -1, scareDone = false, scareTimers = [], musicOn = localStorage.getItem('leo.darkmusic') !== 'off', shake = 0, lit = 0, hintT = 0, idle = 0, msgT = 0, whisperT = 0;
   const winCount = ITEMS.length;
 
   /* ---------- Statische Kulisse (einmal vorzeichnen) ---------- */
@@ -158,7 +158,7 @@
   function burst(x, y, n, col) { for (let i = 0; i < n; i++) { const a = rand(0, 6.28), s = rand(40, 220); sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(.4, .9), col }); } }
 
   function start() {
-    found = new Set(); prog = {}; watchers = []; sparks = []; scare = 0; flick = 0; lit = 0; idle = 0; hintT = 0;
+    found = new Set(); prog = {}; watchers = []; sparks = []; jsT = -1; scareDone = false; scareTimers.forEach(clearTimeout); scareTimers = []; if (window.Sound) { window.Sound.music.duck(false); } flick = 0; lit = 0; idle = 0; hintT = 0;
     nextFlick = rand(6, 9); nextWatch = rand(3, 5); nextWhisper = rand(10, 14);
     state = 'playing'; ov.hidden = true; renderSlots(); cv.style.cursor = 'none';
     say(T('Das Licht ist ausgefallen. Such das Zelt ab ...', 'The power is out. Search the tent ...'), true);
@@ -182,7 +182,8 @@
     found.add(it.id); idle = 0; prog[it.id] = 0;
     burst(it.x, it.y, 26, '#8dff5a'); sfx('item'); sfx('glitch'); shake = .3;
     renderSlots(); say(it.msg);
-    if (found.size === 3 && found.size < winCount) { setTimeout(() => { scare = .45; shake = .6; sfx('thump'); sfx('glitch'); }, 900); }
+    if (window.Sound) window.Sound.music.play('dark', { found: found.size });
+    if (found.size === 3) planScare();
     if (found.size === winCount) setTimeout(win, 1400);
   }
 
@@ -199,7 +200,7 @@
   function update(dt) {
     t += dt;
     L.x += (L.tx - L.x) * Math.min(1, dt * 14); L.y += (L.ty - L.y) * Math.min(1, dt * 14);
-    shake = Math.max(0, shake - dt); scare = Math.max(0, scare - dt); hintT = Math.max(0, hintT - dt);
+    shake = Math.max(0, shake - dt); if (jsT >= 0) { jsT += dt; if (jsT > 1.7) endScare(); } hintT = Math.max(0, hintT - dt);
     if (msgT > 0) { msgT -= dt; if (msgT <= 0 && state === 'playing') msgEl.className = 'dark-msg'; }
     lit = state === 'won' ? Math.min(1, lit + dt * .8) : Math.max(0, lit - dt * 2);
     for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= .96; s.vy *= .96; s.life -= dt; if (s.life <= 0) sparks.splice(i, 1); }
@@ -286,23 +287,105 @@
     }
     for (const s of sparks) { g.globalAlpha = Math.max(0, s.life); g.fillStyle = s.col; g.fillRect(s.x, s.y, 3, 3); }
     g.globalAlpha = 1;
-    // Schreck-Moment
-    if (scare > 0) {
-      const k = scare / .45;
-      g.fillStyle = 'rgba(40,0,10,' + (.55 + k * .4) + ')'; g.fillRect(-20, -20, W + 40, H + 40);
-      const s = 1 + (1 - k) * 1.4; g.save(); g.translate(W / 2 + rand(-8, 8), H / 2 + rand(-8, 8)); g.scale(s, s);
-      g.fillStyle = '#f1ebdd'; g.beginPath(); g.ellipse(0, 0, 150, 90, 0, 0, 6.3); g.fill();
-      g.fillStyle = '#c01438'; g.beginPath(); g.arc(0, 0, 56, 0, 6.3); g.fill(); g.fillStyle = '#000'; g.beginPath(); g.arc(0, 0, 24, 0, 6.3); g.fill();
-      g.restore();
-      g.fillStyle = 'rgba(61,242,255,.18)'; g.fillRect(0, rand(0, H), W, rand(6, 30));
-    }
+    // Jumpscare
+    if (jsT >= 0) drawJumpscare(jsT);
     // Taschenlampen-Punkt
     if (state === 'playing' && flick <= 0) { g.strokeStyle = 'rgba(255,240,200,.35)'; g.lineWidth = 2; g.beginPath(); g.arc(L.x, L.y, 8, 0, 6.3); g.stroke(); }
     g.restore();
   }
 
+  /* ---------- Musik: startet automatisch, sobald die Manege im Bild ist ---------- */
+  function syncMusic() {
+    const S = window.Sound; if (!S || !S.music) return;
+    const gameBusy = window.LeoGame && window.LeoGame.state === 'playing';
+    const want = visible && !document.hidden && musicOn && !gameBusy;
+    if (want) S.music.play('dark', { found: found.size });
+    else if (S.music.current === 'dark') S.music.stop('dark');
+  }
+  document.addEventListener('visibilitychange', syncMusic);
+
+  /* ---------- Der Schreck in der Mitte des Spiels ---------- */
+  // Beim 3. Fund wird es erst totenstill ... und dann kommt er.
+  function planScare() {
+    if (scareDone) return; scareDone = true;
+    scareTimers.push(setTimeout(() => {
+      if (state !== 'playing') return;
+      window.Sound.music.duck(true); window.Sound.drone(false); flick = 1.1;
+      say(T('... plötzlich ist es still ...', '... suddenly it is silent ...'), true);
+    }, 1300));
+    scareTimers.push(setTimeout(() => { if (state === 'playing') jumpscare(); }, 3900 + Math.random() * 1600));
+  }
+  function jumpscare() {
+    if (localStorage.getItem('leo.scare') === 'off') { endScare(true); return; }
+    jsT = 0; shake = 1; sfx('jumpscare');
+    if (navigator.vibrate) try { navigator.vibrate([200, 60, 300]); } catch (e) {}
+  }
+  function endScare(silent) {
+    jsT = -1; shake = 0;
+    if (window.Sound) { window.Sound.music.duck(false); if (window.Sound.music.current === 'dark') window.Sound.drone(true); }
+    if (!silent) say(T('Das war er. Er ist noch hier ...', 'That was him. He is still here ...'), true);
+  }
+
+  function scaryFace(c, mouth, tt) {
+    c.save();
+    // Kopf
+    const hg = c.createRadialGradient(-30, -60, 40, 0, 0, 280); hg.addColorStop(0, '#efe7d6'); hg.addColorStop(.7, '#bdb09c'); hg.addColorStop(1, '#5a4e44');
+    c.fillStyle = hg; c.beginPath(); c.ellipse(0, 20, 200, 265, 0, 0, 6.3); c.fill();
+    // kaputter Zylinderhut
+    c.fillStyle = '#0d0612'; c.beginPath(); c.moveTo(-135, -205); c.lineTo(-110, -380); c.lineTo(120, -372); c.lineTo(140, -205); c.closePath(); c.fill();
+    c.fillRect(-235, -222, 470, 30); c.fillStyle = '#9c0f2a'; c.fillRect(-130, -270, 262, 34);
+    c.strokeStyle = '#3a2a40'; c.lineWidth = 4; c.beginPath(); c.moveTo(20, -380); c.lineTo(5, -330); c.lineTo(38, -300); c.stroke();
+    // linkes Auge: riesig, blutunterlaufen
+    c.fillStyle = '#f4efe2'; c.beginPath(); c.ellipse(-82, -85, 72, 60, 0, 0, 6.3); c.fill();
+    c.strokeStyle = 'rgba(190,20,40,.8)'; c.lineWidth = 3;
+    for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283 + .2; c.beginPath(); c.moveTo(-82 + Math.cos(a) * 70, -85 + Math.sin(a) * 58); c.lineTo(-82 + Math.cos(a) * 34, -85 + Math.sin(a) * 28 + Math.sin(i * 3) * 6); c.stroke(); }
+    c.fillStyle = '#b0102a'; c.beginPath(); c.arc(-82 + Math.sin(tt * 30) * 3, -85, 31, 0, 6.3); c.fill();
+    c.fillStyle = '#000'; c.beginPath(); c.arc(-82 + Math.sin(tt * 30) * 3, -85, 8, 0, 6.3); c.fill();
+    // rechtes Auge: schwarzes Loch mit glühendem Punkt
+    c.fillStyle = '#030003'; c.beginPath(); c.ellipse(88, -75, 52, 62, .1, 0, 6.3); c.fill();
+    c.save(); c.shadowColor = '#ff1030'; c.shadowBlur = 26; c.fillStyle = '#ff2a48'; c.beginPath(); c.arc(88 + Math.sin(tt * 22) * 5, -70, 8, 0, 6.3); c.fill(); c.restore();
+    // schwarze Tränen
+    const tg = c.createLinearGradient(0, -20, 0, 200); tg.addColorStop(0, 'rgba(0,0,0,.9)'); tg.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = tg; c.fillRect(-100, -30, 14, 220); c.fillRect(70, -20, 18, 260); c.fillRect(104, -20, 8, 170);
+    // Nasenschlitze und Risse
+    c.fillStyle = '#2a1a1a'; c.beginPath(); c.ellipse(-16, 18, 8, 22, .15, 0, 6.3); c.ellipse(20, 18, 8, 22, -.15, 0, 6.3); c.fill();
+    c.strokeStyle = '#4a3a30'; c.lineWidth = 3; c.beginPath(); c.moveTo(-150, -10); c.lineTo(-120, 40); c.lineTo(-135, 90); c.moveTo(140, 20); c.lineTo(115, 60); c.lineTo(150, 110); c.stroke();
+    // aufgerissener Mund
+    const h = 70 + mouth * 120;
+    c.fillStyle = '#080002'; c.beginPath(); c.moveTo(-165, 95); c.quadraticCurveTo(0, 95 + h * 2.1, 165, 95); c.quadraticCurveTo(0, 60, -165, 95); c.fill();
+    c.fillStyle = '#e9e0c4';
+    for (let i = 0; i < 15; i++) {
+      const u = i / 14, x = -150 + u * 300, yt = 95 - Math.sin(u * 3.1416) * 20, len = 34 + ((Math.sin(i * 12.98) * 43758) % 1 + 1) % 1 * 40;
+      c.beginPath(); c.moveTo(x - 9, yt); c.lineTo(x + 9, yt); c.lineTo(x + Math.sin(i) * 4, yt + len); c.fill();
+    }
+    for (let i = 0; i < 13; i++) {
+      const u = (i + .5) / 13, x = -140 + u * 280, yb = 95 + Math.sin(u * 3.1416) * h * 1.55, len = 28 + ((Math.sin(i * 7.7) * 9301) % 1 + 1) % 1 * 36;
+      c.beginPath(); c.moveTo(x - 9, yb); c.lineTo(x + 9, yb); c.lineTo(x + Math.cos(i) * 4, yb - len); c.fill();
+    }
+    c.restore();
+  }
+  function drawJumpscare(t) {
+    g.save();
+    if (t < .07) { g.fillStyle = '#000'; g.fillRect(-20, -20, W + 40, H + 40); g.restore(); return; }
+    const k = t - .07, e = Math.min(1, k / .26), ease = 1 - Math.pow(1 - e, 3);
+    g.fillStyle = k < .1 ? '#fff' : '#120004'; g.fillRect(-20, -20, W + 40, H + 40);
+    if (k >= .1) { const rg = g.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, 520); rg.addColorStop(0, '#6a0014'); rg.addColorStop(1, '#000'); g.fillStyle = rg; g.fillRect(-20, -20, W + 40, H + 40); }
+    const s = .5 + ease * 1.05 + k * .12, jit = 10 + ease * 18;
+    g.translate(W / 2 + rand(-jit, jit), H / 2 + 70 + rand(-jit, jit)); g.scale(s, s * (1 + .03 * Math.sin(t * 70)));
+    g.rotate(rand(-.025, .025));
+    scaryFace(g, .55 + .45 * Math.abs(Math.sin(t * 24)), t);
+    g.restore();
+    // Rauschen und Glitch-Streifen
+    g.save(); g.fillStyle = 'rgba(255,255,255,.12)';
+    for (let i = 0; i < 34; i++) g.fillRect(rand(0, W), rand(0, H), rand(20, 220), 1 + rand(0, 3));
+    g.fillStyle = 'rgba(255,40,70,.16)'; g.fillRect(0, rand(0, H), W, rand(8, 40));
+    g.restore();
+    if (t > 1.35) { g.fillStyle = 'rgba(0,0,0,' + Math.min(1, (t - 1.35) / .35) + ')'; g.fillRect(-20, -20, W + 40, H + 40); }
+  }
+
   function loop(now) {
     requestAnimationFrame(loop);
+    syncMusic();
     if (!visible || document.hidden) { last = now; return; }
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
     update(dt); draw();
@@ -321,17 +404,21 @@
   cv.addEventListener('contextmenu', e => e.preventDefault());
   ovB.addEventListener('click', () => { sfx('click'); start(); });
   hintBtn.addEventListener('click', () => { if (state !== 'playing') return; hintT = 1.8; sfx('click'); idle = 0; });
+  function paintMusicBtn() {
+    droneBtn.setAttribute('aria-pressed', musicOn);
+    droneBtn.textContent = musicOn ? T('🔊 Gruselmusik an', '🔊 Spooky music on') : T('🔇 Gruselmusik aus', '🔇 Spooky music off');
+  }
   droneBtn.addEventListener('click', () => {
-    const on = droneBtn.getAttribute('aria-pressed') !== 'true';
-    window.Sound.resume(); window.Sound.drone(on);
-    droneBtn.setAttribute('aria-pressed', on); droneBtn.textContent = on ? T('🔊 Gruselmusik an', '🔊 Spooky music on') : T('🔇 Gruselmusik aus', '🔇 Spooky music off');
+    musicOn = !musicOn; localStorage.setItem('leo.darkmusic', musicOn ? 'on' : 'off');
+    window.Sound.resume(); paintMusicBtn(); syncMusic();
   });
-  if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { threshold: .1 }).observe(cv);
+  paintMusicBtn();
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; syncMusic(); }, { threshold: .25 }).observe(cv);
 
   window.LeoDark = {
     get state() { return state; },
     get found() { return found.size; },
-    start, find: i => find(ITEMS[i]),
+    start, find: i => find(ITEMS[i]), get scaring() { return jsT >= 0; }, jumpscare, syncMusic,
     sim(sec) { for (let i = 0; i < sec * 60; i++) update(1 / 60); draw(); },
     light(x, y) { L.x = L.tx = x; L.y = L.ty = y; }
   };

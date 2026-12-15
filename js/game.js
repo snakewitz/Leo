@@ -29,7 +29,7 @@
   let best = +(localStorage.getItem('leo.best') || 0);
   let P, apes = [], rocks = [], items = [], parts = [], pops = [], boss = null;
   let timeLeft = 0, lives = 3, tagged = 0, combo = 0, comboT = 0, dashT = 0, dashCd = 0, invul = 0, shake = 0, flash = 0;
-  let itemT = 0, tt = 0, msg = '', msgT = 0, last = 0, bossT = 0, quoteT = 0, visible = true, tickT = 0, lastTap = 0;
+  let warnT = 0, itemT = 0, tt = 0, msg = '', msgT = 0, last = 0, bossT = 0, quoteT = 0, visible = true, tickT = 0, lastTap = 0;
   const keys = {};
   const ptr = { down: false, x: 0, y: 0 };
 
@@ -57,13 +57,13 @@
     }
     timeLeft = c.time; lives = 3; tagged = 0; combo = 0; comboT = 0; dashT = 0; dashCd = 0; invul = 0;
     itemT = rand(7, 11); bossT = c.bossAt; quoteT = 12; shake = 0; flash = 0; levelScore0 = score;
-    state = 'playing'; ov.hidden = true;
+    state = 'playing'; ov.hidden = true; syncMusic();
     say(level === 1 ? T('Tagge alle Glitch-Affen!', 'Tag all the Glitch Monkeys!') : level === 2 ? T('Das Licht geht aus...', 'The lights are going out...') : T('Er ist wütend. Lauf!', 'He is furious. Run!'), 3.5);
   }
 
   function showOv(title, text, label, fn) {
     ovT.textContent = title; ovX.innerHTML = text; ovB.textContent = label; ovB.onclick = () => { sfx('click'); fn(); };
-    ov.hidden = false;
+    ov.hidden = false; syncMusic();
   }
 
   function showMenu() {
@@ -135,7 +135,7 @@
     combo = comboT > 0 ? combo + 1 : 1; comboT = 2.2;
     const pts = 100 * combo; score += pts;
     pop(a.x, a.y - 22, '+' + pts + (combo > 1 ? '  x' + combo : ''), '#ffd23d');
-    burst(a.x, a.y, '#ff6a1f', 18); sfx('tag');
+    burst(a.x, a.y, '#ff6a1f', 18); sfx('tag', combo);
     if (tagged >= apes.length) winLevel();
   }
 
@@ -235,6 +235,7 @@
       boss.vy += (dy / d * c.bossSp * slow - boss.vy) * Math.min(1, dt * 1.6);
       boss.x += boss.vx * dt; boss.y += boss.vy * dt;
       if (invul <= 0 && dashT <= 0 && d < P.r + boss.r * .8) hitPlayer();
+      warnT -= dt; if (d < 200 && warnT <= 0) { warnT = d < 110 ? .3 : .6; sfx('warn'); }
       quoteT -= dt;
       if (quoteT <= 0) { quoteT = rand(11, 16); say(QUOTES[Math.floor(Math.random() * QUOTES.length)], 3); }
     }
@@ -458,8 +459,18 @@
   }
 
   /* ---------- Schleife ---------- */
+  // Musik läuft nur, solange man wirklich spielt (und das Spiel im Bild ist)
+  function syncMusic() {
+    const S = window.Sound; if (!S || !S.music) return;
+    const want = state === 'playing' && visible && !document.hidden;
+    if (want) S.music.play('game', { level, boss: !!boss, low: timeLeft < 10 });
+    else if (S.music.current === 'game') S.music.stop('game');
+  }
+  document.addEventListener('visibilitychange', syncMusic);
+
   function loop(now) {
     requestAnimationFrame(loop);
+    syncMusic();
     if (!visible || document.hidden) { last = now; return; }
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
     update(dt);

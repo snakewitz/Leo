@@ -174,13 +174,15 @@
 
   /* ---------- Einstellungs-Menü (Ton, Sprache, Zurücksetzen) ---------- */
   (function settings() {
-    const btn = $('settingsBtn'), menu = $('settingsMenu'), sb = $('soundBtn'), lb = $('langBtn'), rb = $('resetBtn');
+    const btn = $('settingsBtn'), menu = $('settingsMenu'), sb = $('soundBtn'), lb = $('langBtn'), rb = $('resetBtn'), cb = $('scareBtn');
     let armed = false, armT;
     function paint() {
       const on = window.Sound.enabled;
       sb.textContent = on ? T('🔊 Ton: an', '🔊 Sound: on') : T('🔇 Ton: aus', '🔇 Sound: off');
       sb.setAttribute('aria-pressed', on);
       lb.textContent = T('🌐 Sprache: Deutsch  →  English', '🌐 Language: English  →  Deutsch');
+      const sc = localStorage.getItem('leo.scare') !== 'off';
+      cb.textContent = sc ? T('😱 Schreckmoment: an', '😱 Jump scare: on') : T('🙂 Schreckmoment: aus', '🙂 Jump scare: off');
       rb.textContent = armed ? T('⚠️ Wirklich alles löschen? Nochmal klicken', '⚠️ Really erase everything? Click again') : T('🔄 Seite zurücksetzen', '🔄 Reset website');
       rb.classList.toggle('armed', armed);
     }
@@ -190,13 +192,14 @@
     document.addEventListener('click', () => { if (!menu.hidden) open(false); });
     addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { open(false); btn.focus(); } });
     sb.addEventListener('click', () => { window.Sound.set(!window.Sound.enabled); window.Sound.resume(); paint(); sfx('click'); });
+    cb.addEventListener('click', () => { localStorage.setItem('leo.scare', localStorage.getItem('leo.scare') === 'off' ? 'on' : 'off'); paint(); sfx('click'); });
     lb.addEventListener('click', () => { window.setLang(window.LANG === 'en' ? 'de' : 'en'); });
     rb.addEventListener('click', () => {
       if (!armed) { armed = true; paint(); clearTimeout(armT); armT = setTimeout(() => { armed = false; paint(); }, 4500); sfx('click'); return; }
       // Alles löschen (Sprache und Ton-Einstellung bleiben)
       window.__leoResetting = true;
       try {
-        Object.keys(localStorage).filter(k => k.indexOf('leo.') === 0 && k !== 'leo.lang' && k !== 'leo.sound').forEach(k => localStorage.removeItem(k));
+        Object.keys(localStorage).filter(k => k.indexOf('leo.') === 0 && k !== 'leo.lang' && k !== 'leo.sound' && k !== 'leo.scare').forEach(k => localStorage.removeItem(k));
         sessionStorage.clear();
       } catch (e) {}
       window.Sound.drone(false);
