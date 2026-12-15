@@ -62,19 +62,19 @@
     const tl = $('timeline'); tl.innerHTML = '';
     frames.forEach((f, i) => {
       const d = document.createElement('button');
-      d.className = 'thumb' + (i === cur ? ' active' : ''); d.type = 'button'; d.setAttribute('aria-label', 'Bild ' + (i + 1));
+      d.className = 'thumb' + (i === cur ? ' active' : ''); d.type = 'button'; d.setAttribute('aria-label', T('Bild ', 'Frame ') + (i + 1));
       const c = document.createElement('canvas'); c.width = 96; c.height = 54;
       const n = document.createElement('span'); n.textContent = i + 1;
       d.append(c, n); d.onclick = () => { if (playing) stop(); select(i); };
       tl.appendChild(d);
     });
     frames.forEach((_, i) => renderThumb(i));
-    $('frameInfo').textContent = 'Bild ' + (cur + 1) + ' / ' + frames.length;
+    $('frameInfo').textContent = T('Bild ', 'Frame ') + (cur + 1) + ' / ' + frames.length;
   }
   function select(i) {
     cur = Math.max(0, Math.min(frames.length - 1, i)); undo = [];
     document.querySelectorAll('#timeline .thumb').forEach((d, k) => d.classList.toggle('active', k === cur));
-    $('frameInfo').textContent = 'Bild ' + (cur + 1) + ' / ' + frames.length;
+    $('frameInfo').textContent = T('Bild ', 'Frame ') + (cur + 1) + ' / ' + frames.length;
     const a = document.querySelector('#timeline .thumb.active'); if (a) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     render();
   }
@@ -115,7 +115,7 @@
   function afterEdit() { render(); renderThumb(cur); scheduleSave(); }
 
   function doUndo() {
-    const s = undo.pop(); if (!s) { toast('Nichts zum Rückgängigmachen'); return; }
+    const s = undo.pop(); if (!s) { toast(T('Nichts zum Rückgängigmachen', 'Nothing to undo')); return; }
     ctxOf(frames[cur]).putImageData(s, 0, 0); afterEdit();
   }
 
@@ -133,25 +133,26 @@
 
   /* ---------- Abspielen ---------- */
   function play() {
-    if (frames.length < 2) { toast('Male erst mindestens 2 Bilder – dann siehst du, wie sie sich bewegen!'); return; }
-    playing = true; $('playBtn').textContent = '⏸ Stopp'; $('playBtn').classList.add('on');
+    if (frames.length < 2) { toast(T('Male erst mindestens 2 Bilder – dann siehst du, wie sie sich bewegen!', 'Draw at least 2 frames first – then you will see them move!')); return; }
+    playing = true; $('playBtn').textContent = T('⏸ Stopp', '⏸ Stop'); $('playBtn').classList.add('on');
     let i = cur;
-    const step = () => { i = (i + 1) % frames.length; cur = i; render(); document.querySelectorAll('#timeline .thumb').forEach((d, k) => d.classList.toggle('active', k === cur)); $('frameInfo').textContent = 'Bild ' + (cur + 1) + ' / ' + frames.length; if (i === frames.length - 1) playedOnce = true; };
+    const step = () => { i = (i + 1) % frames.length; cur = i; render(); document.querySelectorAll('#timeline .thumb').forEach((d, k) => d.classList.toggle('active', k === cur)); $('frameInfo').textContent = T('Bild ', 'Frame ') + (cur + 1) + ' / ' + frames.length; if (i === frames.length - 1) playedOnce = true; };
     clearInterval(timer); timer = setInterval(step, 1000 / fps);
     if (frames.length >= 5 && !fromDemo) { setTimeout(() => { if (playing && window.Quests) window.Quests.complete('studio'); }, 1500); }
   }
-  function stop() { playing = false; clearInterval(timer); $('playBtn').textContent = '▶ Abspielen'; $('playBtn').classList.remove('on'); render(); }
+  function stop() { playing = false; clearInterval(timer); $('playBtn').textContent = T('▶ Abspielen', '▶ Play'); $('playBtn').classList.remove('on'); render(); }
 
   /* ---------- Speichern ---------- */
-  function scheduleSave() {
-    clearTimeout(saveT);
-    saveT = setTimeout(() => {
-      try {
-        localStorage.setItem('leo.anim', JSON.stringify({ fps, bg, frames: frames.map(f => f.toDataURL('image/png')) }));
-        $('saveInfo').textContent = '✔ automatisch gespeichert';
-      } catch (e) { $('saveInfo').textContent = '⚠ Speicher voll – bitte als GIF sichern!'; }
-    }, 1200);
+  function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(doSave, 1200); }
+  function doSave() {
+    if (window.__leoResetting) return;
+    try {
+      localStorage.setItem('leo.anim', JSON.stringify({ fps, bg, frames: frames.map(f => f.toDataURL('image/png')) }));
+      $('saveInfo').textContent = T('✔ automatisch gespeichert', '✔ saved automatically');
+    } catch (e) { $('saveInfo').textContent = T('⚠ Speicher voll – bitte als GIF sichern!', '⚠ Storage full – please save as GIF!'); }
   }
+  // Vor dem Sprachwechsel sofort sichern
+  window.addEventListener('leo:flush', () => { clearTimeout(saveT); doSave(); });
   function load() {
     try {
       const d = JSON.parse(localStorage.getItem('leo.anim') || 'null');
@@ -208,7 +209,7 @@
     });
     const gif = makeGif(imgs, w, h, Math.max(2, Math.round(100 / fps)));
     download(new Blob([gif], { type: 'image/gif' }), 'leos-trickfilm.gif');
-    toast('GIF gespeichert! Du kannst ihn jetzt verschicken 🎬');
+    toast(T('GIF gespeichert! Du kannst ihn jetzt verschicken 🎬', 'GIF saved! You can send it to your friends now 🎬'));
     if (frames.length >= 3 && !fromDemo && window.Quests) window.Quests.complete('studio');
   }
   function download(blob, name) {
@@ -240,11 +241,11 @@
       // funkelnde Sterne
       g.font = '26px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",serif';
       g.globalAlpha = .5 + .5 * Math.sin(a * 2); g.fillText('✨', 80, 70); g.globalAlpha = .5 + .5 * Math.cos(a * 2); g.fillText('✨', 560, 90); g.globalAlpha = .5 + .5 * Math.sin(a * 2 + 2); g.fillText('✨', 520, 290); g.globalAlpha = 1;
-      g.font = 'bold 28px Fredoka, sans-serif'; g.fillStyle = '#fff'; g.fillText(i % 2 ? 'Hallo Leo!' : 'HALLO LEO!', 130, 300);
+      g.font = 'bold 28px Fredoka, sans-serif'; g.fillStyle = '#fff'; g.fillText(i % 2 ? T('Hallo Leo!', 'Hello Leo!') : T('HALLO LEO!', 'HELLO LEO!'), 130, 300);
       frames.push(f);
     }
     cur = 0; fps = 10; $('fpsRange').value = fps; $('fpsVal').textContent = fps; fromDemo = true; undo = [];
-    buildTimeline(); render(); toast('Beispiel geladen – drück auf „Abspielen“ und mal dann selbst weiter!');
+    buildTimeline(); render(); toast(T('Beispiel geladen – drück auf „Abspielen“ und mal dann selbst weiter!', 'Example loaded – press “Play” and then keep drawing yourself!'));
   }
 
   /* ---------- UI ---------- */
@@ -289,14 +290,20 @@
   $('pngBtn').onclick = exportPng;
   $('demoBtn').onclick = demo;
   $('newBtn').onclick = () => {
-    if (!confirm('Neues Projekt starten? Dein aktueller Trickfilm wird gelöscht.')) return;
+    if (!confirm(T('Neues Projekt starten? Dein aktueller Trickfilm wird gelöscht.', 'Start a new project? Your current film will be deleted.'))) return;
     if (playing) stop(); frames = [newFrame()]; cur = 0; undo = []; fromDemo = false; buildTimeline(); render(); scheduleSave();
   };
-  const IDEAS = [
+  const IDEAS_DE = [
     'Ein Affe landet auf dem Mond und der Mond kichert.', 'Der Direktor verliert seinen Hut. Wo ist er hin?', 'Ein Gorilla fängt eine Sternschnuppe.',
     'Eine Rakete verwandelt sich in eine Banane.', 'Ein Glitch-Affe verschwindet Stück für Stück in Pixeln.', 'Das Zirkuszelt hebt ab und fliegt ins All.',
     'Ein Alien lernt Affen-Jagd zu spielen.', 'Ein Monster schleicht sich an – aber es ist nur ein Ballon!', 'Ein Planet bekommt ein Gesicht und niest.', 'Zwei Affen jagen sich um einen Asteroiden.'
   ];
+  const IDEAS_EN = [
+    'A monkey lands on the moon and the moon giggles.', 'The Director loses his hat. Where did it go?', 'A gorilla catches a shooting star.',
+    'A rocket turns into a banana.', 'A glitch monkey disappears pixel by pixel.', 'The circus tent takes off and flies into space.',
+    'An alien learns to play monkey tag.', 'A monster sneaks up – but it is just a balloon!', 'A planet grows a face and sneezes.', 'Two monkeys chase each other around an asteroid.'
+  ];
+  const IDEAS = T(IDEAS_DE, IDEAS_EN);
   $('ideaBtn').onclick = () => { $('ideaText').textContent = '💡 ' + IDEAS[Math.floor(Math.random() * IDEAS.length)]; sfx('item'); };
 
   window.addEventListener('keydown', e => {

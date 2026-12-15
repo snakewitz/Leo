@@ -19,14 +19,14 @@
   const slotsEl = $('darkSlots'), msgEl = $('darkMsg'), droneBtn = $('droneBtn'), hintBtn = $('darkHint');
 
   const ITEMS = [
-    { id: 'eye',    x: 110, y: 215, ico: '👁️', msg: 'Das Auge im Vorhang hat dich die ganze Zeit angestarrt.' },
-    { id: 'clock',  x: 340, y: 100, ico: '🕰️', msg: 'Die Uhr läuft rückwärts. Und zwar seit deinem 11. Geburtstag.' },
-    { id: 'hat',    x: 565, y: 160, ico: '🎩', msg: 'Ein Hut schwebt von allein. Wer trägt ihn sonst? Unter der Krempe sind zwei Augen.' },
-    { id: 'teeth',  x: 790, y: 190, ico: '😬', msg: 'Ein Lächeln. Ohne Gesicht. Es wird breiter.' },
-    { id: 'doll',   x: 360, y: 395, ico: '🪆', msg: 'Die Puppe hat den Kopf gedreht. Vorhin hat sie noch woanders hingeschaut.' },
-    { id: 'monkey', x: 730, y: 415, ico: '🐒', msg: 'Ein Roboter-Affe hinter dem Sitz. Seine Augen glühen. TAG, du bist es!' }
+    { id: 'eye',    x: 110, y: 215, ico: '👁️', msg: T('Das Auge im Vorhang hat dich die ganze Zeit angestarrt.', 'The eye in the curtain has been staring at you the whole time.') },
+    { id: 'clock',  x: 340, y: 100, ico: '🕰️', msg: T('Die Uhr läuft rückwärts. Und zwar seit deinem 11. Geburtstag.', 'The clock runs backwards. Ever since your 11th birthday.') },
+    { id: 'hat',    x: 565, y: 160, ico: '🎩', msg: T('Ein Hut schwebt von allein. Wer trägt ihn sonst? Unter der Krempe sind zwei Augen.', 'A hat floating all by itself. Who is wearing it? There are two eyes under the brim.') },
+    { id: 'teeth',  x: 790, y: 190, ico: '😬', msg: T('Ein Lächeln. Ohne Gesicht. Es wird breiter.', 'A smile. Without a face. It is getting wider.') },
+    { id: 'doll',   x: 360, y: 395, ico: '🪆', msg: T('Die Puppe hat den Kopf gedreht. Vorhin hat sie noch woanders hingeschaut.', 'The doll turned her head. A moment ago she was looking somewhere else.') },
+    { id: 'monkey', x: 730, y: 415, ico: '🐒', msg: T('Ein Roboter-Affe hinter dem Sitz. Seine Augen glühen. TAG, du bist es!', 'A robot monkey behind the seat. His eyes are glowing. TAG, you are it!') }
   ];
-  const WHISPERS = ['... hinter dir ...', 'Leo ...', 'Hast du das gehört?', 'Er sieht dich.', 'Dreh dich nicht um.', 'tap ... tap ... tap ...', 'Das Licht wird schwächer ...', 'Applaus ... aus dem Nichts ...'];
+  const WHISPERS = T(['... hinter dir ...', 'Leo ...', 'Hast du das gehört?', 'Er sieht dich.', 'Dreh dich nicht um.', 'tap ... tap ... tap ...', 'Das Licht wird schwächer ...', 'Applaus ... aus dem Nichts ...'], ['... behind you ...', 'Leo ...', 'Did you hear that?', 'He can see you.', 'Do not turn around.', 'tap ... tap ... tap ...', 'The light is getting weaker ...', 'Applause ... from nowhere ...']);
 
   const L = { x: W / 2, y: H / 2, tx: W / 2, ty: H / 2 };
   let state = 'menu', found = new Set(), prog = {}, t = 0, last = 0, visible = true;
@@ -161,7 +161,7 @@
     found = new Set(); prog = {}; watchers = []; sparks = []; scare = 0; flick = 0; lit = 0; idle = 0; hintT = 0;
     nextFlick = rand(6, 9); nextWatch = rand(3, 5); nextWhisper = rand(10, 14);
     state = 'playing'; ov.hidden = true; renderSlots(); cv.style.cursor = 'none';
-    say('Das Licht ist ausgefallen. Such das Zelt ab ...', true);
+    say(T('Das Licht ist ausgefallen. Such das Zelt ab ...', 'The power is out. Search the tent ...'), true);
     sfx('thump');
   }
   function showOv(title, text, label) {
@@ -169,9 +169,12 @@
   }
   function showMenu() {
     state = 'menu';
-    showOv('Die dunkle Manege 🔦',
-      'Das Licht ist ausgefallen, und du hast nur eine Taschenlampe. Im Zelt verstecken sich <b>6 unheimliche Dinge</b>.<br>' +
-      'Halte den Lichtkegel auf etwas, bis der Ring voll ist, oder tipp drauf.<br><small>Und achte auf alles, was du <i>nicht</i> suchst ...</small>', 'Licht aus 🔦');
+    showOv(T('Die dunkle Manege 🔦', 'The Dark Tent 🔦'),
+      T('Das Licht ist ausgefallen, und du hast nur eine Taschenlampe. Im Zelt verstecken sich <b>6 unheimliche Dinge</b>.<br>' +
+        'Halte den Lichtkegel auf etwas, bis der Ring voll ist, oder tipp drauf.<br><small>Und achte auf alles, was du <i>nicht</i> suchst ...</small>',
+        'The power is out and all you have is a flashlight. <b>6 creepy things</b> are hiding in the tent.<br>' +
+        'Hold the beam on something until the ring is full, or tap it.<br><small>And watch out for everything you are <i>not</i> looking for ...</small>'),
+      T('Licht aus 🔦', 'Lights out 🔦'));
   }
 
   function find(it) {
@@ -187,8 +190,8 @@
     state = 'won'; sfx('fanfare'); sfx('win');
     if (window.FX) { window.FX.confetti(innerWidth / 2, innerHeight / 2, 120); window.FX.fireworks(6); }
     if (window.Quests) window.Quests.complete('grusel');
-    say('Das Licht geht an ... alle haben Partyhüte auf. Es war die ganze Zeit eine Überraschung! 🎉');
-    showOv('ÜBERRASCHUNG! 🎉', 'Alle 6 gefunden, und die waren nur hier, um mit dir zu feiern.<br><b>Alles Gute zum 12. Geburtstag, Leo!</b>', 'Nochmal im Dunkeln');
+    say(T('Das Licht geht an ... alle haben Partyhüte auf. Es war die ganze Zeit eine Überraschung! 🎉', 'The lights come on ... everyone is wearing party hats. It was a surprise all along! 🎉'));
+    showOv(T('ÜBERRASCHUNG! 🎉', 'SURPRISE! 🎉'), T('Alle 6 gefunden, und die waren nur hier, um mit dir zu feiern.<br><b>Alles Gute zum 12. Geburtstag, Leo!</b>', 'You found all 6 – and they were only here to celebrate with you.<br><b>Happy 12th birthday, Leo!</b>'), T('Nochmal im Dunkeln', 'Again in the dark'));
     cv.style.cursor = 'default';
   }
 
@@ -219,7 +222,7 @@
       else if (w.life <= 0) watchers.splice(i, 1);
     }
     if (nextWhisper <= 0) { nextWhisper = rand(10, 15); if (msgT <= 0) say(WHISPERS[Math.floor(Math.random() * WHISPERS.length)], true); }
-    if (idle > 28 && hintT <= 0 && Math.floor(idle) % 28 === 0) { say('Tipp: Halte das Licht ruhig auf einer Stelle. Oder drück auf „Tipp“.', true); idle += 1; }
+    if (idle > 28 && hintT <= 0 && Math.floor(idle) % 28 === 0) { say(T('Tipp: Halte das Licht ruhig auf einer Stelle. Oder drück auf „Tipp“.', 'Tip: Hold the light steady on one spot. Or press “Hint”.'), true); idle += 1; }
 
     if (flick <= 0) {
       for (const it of ITEMS) {
@@ -321,7 +324,7 @@
   droneBtn.addEventListener('click', () => {
     const on = droneBtn.getAttribute('aria-pressed') !== 'true';
     window.Sound.resume(); window.Sound.drone(on);
-    droneBtn.setAttribute('aria-pressed', on); droneBtn.textContent = on ? '🔊 Gruselmusik an' : '🔇 Gruselmusik aus';
+    droneBtn.setAttribute('aria-pressed', on); droneBtn.textContent = on ? T('🔊 Gruselmusik an', '🔊 Spooky music on') : T('🔇 Gruselmusik aus', '🔇 Spooky music off');
   });
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { threshold: .1 }).observe(cv);
 

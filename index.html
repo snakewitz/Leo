@@ -20,46 +20,54 @@
 <div id="boot" role="dialog" aria-label="Start">
   <div class="boot-box">
     <div id="bootText" class="boot-text"></div>
-    <button id="bootBtn" class="btn big" hidden>ZIRKUS BETRETEN ▶</button>
+    <button id="bootBtn" class="btn big" hidden data-en="ENTER THE CIRCUS ▶">ZIRKUS BETRETEN ▶</button>
   </div>
 </div>
 
 <!-- ===== Navigation ===== -->
 <header class="nav">
-  <a class="logo" href="#start"><span>🎪</span> <b>Leos Zirkus</b></a>
-  <button id="menuBtn" class="icon-btn menu-btn" aria-label="Menü">☰</button>
+  <a class="logo" href="#start"><span>🎪</span> <b data-en="Leo's Circus">Leos Zirkus</b></a>
+  <button id="menuBtn" class="icon-btn menu-btn" aria-label="Menü" data-en-aria-label="Menu">☰</button>
   <nav>
-    <a href="#start">Start</a>
-    <a href="#kuchen">Torte</a>
+    <a href="#start" data-en="Start">Start</a>
+    <a href="#kuchen" data-en="Cake">Torte</a>
     <a href="#quests">Quests</a>
-    <a href="#spiel">Spiel</a>
-    <a href="#grusel">Grusel</a>
+    <a href="#spiel" data-en="Game">Spiel</a>
+    <a href="#grusel" data-en="Spooky">Grusel</a>
     <a href="#studio">Studio</a>
-    <a href="#geheim">Geheim</a>
+    <a href="#geheim" data-en="Secret">Geheim</a>
   </nav>
-  <button id="soundBtn" class="icon-btn" aria-label="Ton an oder aus" aria-pressed="true">🔊</button>
+  <div class="settings">
+    <button id="settingsBtn" class="icon-btn" aria-label="Einstellungen" data-en-aria-label="Settings" aria-haspopup="true" aria-expanded="false">⚙️</button>
+    <div id="settingsMenu" class="settings-menu" hidden>
+      <button id="soundBtn" class="menu-item" aria-pressed="true"></button>
+      <button id="langBtn" class="menu-item"></button>
+      <div class="menu-sep"></div>
+      <button id="resetBtn" class="menu-item danger"></button>
+    </div>
+  </div>
 </header>
 
 <main>
   <!-- ===== Start ===== -->
   <section id="start" class="hero">
     <div class="hero-text">
-      <p class="eyebrow">★ LEVEL-UP FREIGESCHALTET ★</p>
-      <h1>
+      <p class="eyebrow" data-en="★ LEVEL UP UNLOCKED ★">★ LEVEL-UP FREIGESCHALTET ★</p>
+      <h1 data-en="<span class=&quot;glitch&quot; data-text=&quot;Happy&quot;>Happy</span><br><span class=&quot;num&quot;><span data-age>12</span>th</span> Birthday,<br><span class=&quot;name&quot;><span data-name>Leo</span>!</span>">
         <span class="glitch" data-text="Alles Gute">Alles Gute</span><br>
         zum <span class="num"><span data-age>12</span>.</span> Geburtstag,<br>
         <span class="name"><span data-name>Leo</span>!</span>
       </h1>
-      <p class="lead">Willkommen in <b>Leos Kosmischem Zirkus</b>: einer Raumstation voller Affen, Geheimnisse und Gruselgeschichten. Nur für dich gebaut.</p>
+      <p class="lead" data-en="Welcome to <b>Leo's Cosmic Circus</b>: a space station full of monkeys, secrets and spooky things. Built just for you.">Willkommen in <b>Leos Kosmischem Zirkus</b>: einer Raumstation voller Affen, Geheimnisse und Gruselgeschichten. Nur für dich gebaut.</p>
       <div class="row">
-        <a class="btn" href="#spiel">🦍 Zur Affen-Jagd</a>
-        <a class="btn ghost" href="#grusel">👻 Grusel-Suche</a>
-        <a class="btn ghost" href="#studio">🎬 Trickfilm-Studio</a>
+        <a class="btn" href="#spiel" data-en="🦍 Play Monkey Tag">🦍 Zur Affen-Jagd</a>
+        <a class="btn ghost" href="#grusel" data-en="👻 Spooky Hunt">👻 Grusel-Suche</a>
+        <a class="btn ghost" href="#studio" data-en="🎬 Animation Studio">🎬 Trickfilm-Studio</a>
       </div>
-      <p class="hint">Tipp: Klick mal auf den Raumfahrer. Und es gibt einen geheimen Code ...</p>
+      <p class="hint" data-en="Tip: Click the astronaut. And there is a secret code ...">Tipp: Klick mal auf den Raumfahrer. Und es gibt einen geheimen Code ...</p>
     </div>
     <div class="hero-art">
-      <svg id="mascot" viewBox="0 0 240 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Zirkus-Astronaut mit Narrenmütze">
+      <svg id="mascot" viewBox="0 0 240 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Zirkus-Astronaut mit Narrenmütze" data-en-aria-label="Circus astronaut with a jester hat">
         <defs>
           <radialGradient id="vis" cx="40%" cy="35%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9dcff"/></radialGradient>
         </defs>
@@ -93,57 +101,57 @@
 
   <!-- ===== Torte ===== -->
   <section id="kuchen" class="panel reveal">
-    <h2><span class="ico">🎂</span> Mach einen Wunsch</h2>
-    <p>Schreib deinen Wunsch auf (er bleibt auf deinem Gerät und wird nirgends hingeschickt) und puste dann alle <b data-age>12</b> Kerzen aus.</p>
-    <input id="wish" class="input" type="text" maxlength="70" placeholder="Ich wünsche mir ..." aria-label="Dein Wunsch">
+    <h2 data-en="<span class=&quot;ico&quot;>🎂</span> Make a wish"><span class="ico">🎂</span> Mach einen Wunsch</h2>
+    <p data-en="Write down your wish (it stays on your device and is not sent anywhere) and then blow out all <b data-age>12</b> candles.">Schreib deinen Wunsch auf (er bleibt auf deinem Gerät und wird nirgends hingeschickt) und puste dann alle <b data-age>12</b> Kerzen aus.</p>
+    <input id="wish" class="input" type="text" maxlength="70" placeholder="Ich wünsche mir ..." aria-label="Dein Wunsch" data-en-placeholder="I wish for ..." data-en-aria-label="Your wish">
     <div class="cake-wrap">
       <div id="candles" class="candles"></div>
       <div class="cake"><div class="tier t1"></div><div class="tier t2"></div><div class="plate"></div></div>
     </div>
     <p id="cakeInfo" class="center small"></p>
     <p id="wishOut" class="wish-out" aria-live="polite"></p>
-    <div class="center"><button id="relight" class="btn ghost small-btn">🔥 Kerzen nochmal anzünden</button></div>
+    <div class="center"><button id="relight" class="btn ghost small-btn" data-en="🔥 Light the candles again">🔥 Kerzen nochmal anzünden</button></div>
   </section>
 
   <!-- ===== Quests ===== -->
   <section id="quests" class="panel reveal">
-    <h2><span class="ico">🏆</span> Deine Level-12-Quests</h2>
-    <p>Schaffe alle vier und schalte das <b>Geheimzimmer</b> frei. <span id="questCount" class="pill">0 / 4</span></p>
+    <h2 data-en="<span class=&quot;ico&quot;>🏆</span> Your Level 12 Quests"><span class="ico">🏆</span> Deine Level-12-Quests</h2>
+    <p data-en="Complete all four to unlock the <b>Secret Room</b>. <span id=&quot;questCount&quot; class=&quot;pill&quot;>0 / 4</span>">Schaffe alle vier und schalte das <b>Geheimzimmer</b> frei. <span id="questCount" class="pill">0 / 4</span></p>
     <div class="bar"><i id="questBar"></i></div>
     <div class="quest-grid">
-      <a class="quest" data-quest="cake" href="#kuchen"><span>🎂</span><b>Kerzen auspusten</b><small>Alle auf der Torte</small><em>✔</em></a>
-      <a class="quest" data-quest="game" href="#spiel"><span>🦍</span><b>Affen-König werden</b><small>Alle 3 Level der Affen-Jagd gewinnen</small><em>✔</em></a>
-      <a class="quest" data-quest="grusel" href="#grusel"><span>👻</span><b>Gruselmeister</b><small>Alle 6 versteckten Dinge in der dunklen Manege finden</small><em>✔</em></a>
-      <a class="quest" data-quest="studio" href="#studio"><span>🎬</span><b>Trickfilm-Regisseur</b><small>Mindestens 5 Bilder malen und abspielen (oder als GIF speichern)</small><em>✔</em></a>
+      <a class="quest" data-quest="cake" href="#kuchen"><span>🎂</span><b data-en="Blow out the candles">Kerzen auspusten</b><small data-en="All of them on the cake">Alle auf der Torte</small><em>✔</em></a>
+      <a class="quest" data-quest="game" href="#spiel"><span>🦍</span><b data-en="Become Monkey King">Affen-König werden</b><small data-en="Win all 3 levels of Monkey Tag">Alle 3 Level der Affen-Jagd gewinnen</small><em>✔</em></a>
+      <a class="quest" data-quest="grusel" href="#grusel"><span>👻</span><b data-en="Spook Master">Gruselmeister</b><small data-en="Find all 6 hidden things in the dark circus tent">Alle 6 versteckten Dinge in der dunklen Manege finden</small><em>✔</em></a>
+      <a class="quest" data-quest="studio" href="#studio"><span>🎬</span><b data-en="Animation Director">Trickfilm-Regisseur</b><small data-en="Draw at least 5 frames and play them (or save as GIF)">Mindestens 5 Bilder malen und abspielen (oder als GIF speichern)</small><em>✔</em></a>
     </div>
   </section>
 
   <!-- ===== Spiel ===== -->
   <section id="spiel" class="panel wide reveal">
-    <h2><span class="ico">🦍</span> Affen-Jagd im All</h2>
-    <p>Fangen im Weltraum wie in deinem VR-Spiel! Du bist der <b class="lava">Lava-Affe</b>. Fang alle Glitch-Affen, bevor die Zeit abläuft. Und hüte dich vor dem schwebenden <b class="violet">Direktor</b>.</p>
+    <h2 data-en="<span class=&quot;ico&quot;>🦍</span> Monkey Tag in Space"><span class="ico">🦍</span> Affen-Jagd im All</h2>
+    <p data-en="Tag in space, just like in your VR game! You are the <b class=&quot;lava&quot;>Lava Monkey</b>. Tag all the Glitch Monkeys before time runs out. And watch out for the floating <b class=&quot;violet&quot;>Director</b>.">Fangen im Weltraum wie in deinem VR-Spiel! Du bist der <b class="lava">Lava-Affe</b>. Fang alle Glitch-Affen, bevor die Zeit abläuft. Und hüte dich vor dem schwebenden <b class="violet">Direktor</b>.</p>
     <div class="game-wrap">
-      <canvas id="gameCanvas" aria-label="Spielfeld der Affen-Jagd"></canvas>
+      <canvas id="gameCanvas" aria-label="Spielfeld der Affen-Jagd" data-en-aria-label="Monkey Tag game field"></canvas>
       <div id="gameOverlay" class="game-overlay">
         <h3 id="goTitle"></h3>
         <p id="goText"></p>
         <button id="goBtn" class="btn big">Start</button>
       </div>
     </div>
-    <div class="game-tools"><button id="dashBtn" class="btn ghost small-btn">💨 Schwung-Sprung</button><span class="small">Leertaste / Doppeltippen · macht dich kurz unverwundbar</span></div>
+    <div class="game-tools"><button id="dashBtn" class="btn ghost small-btn" data-en="💨 Swing Dash">💨 Schwung-Sprung</button><span class="small" data-en="Space bar / double tap · makes you briefly invincible">Leertaste / Doppeltippen · macht dich kurz unverwundbar</span></div>
   </section>
 
   <!-- ===== Grusel ===== -->
   <section id="grusel" class="panel wide reveal">
-    <h2><span class="ico">🔦</span> Die dunkle Manege</h2>
-    <p>Das Licht ist ausgefallen, und du hast nur eine Taschenlampe. Im Zelt verstecken sich <b>6 unheimliche Dinge</b>. Halte den Lichtkegel auf etwas, bis der Ring voll ist, oder tipp drauf. Aber sieh dich ab und zu um ...</p>
+    <h2 data-en="<span class=&quot;ico&quot;>🔦</span> The Dark Tent"><span class="ico">🔦</span> Die dunkle Manege</h2>
+    <p data-en="The power is out and all you have is a flashlight. <b>6 creepy things</b> are hiding in the tent. Hold the beam on something until the ring is full, or tap it. But look behind you now and then ...">Das Licht ist ausgefallen, und du hast nur eine Taschenlampe. Im Zelt verstecken sich <b>6 unheimliche Dinge</b>. Halte den Lichtkegel auf etwas, bis der Ring voll ist, oder tipp drauf. Aber sieh dich ab und zu um ...</p>
     <div class="story-top">
-      <button id="droneBtn" class="btn ghost small-btn" aria-pressed="false">🔇 Gruselmusik aus</button>
-      <button id="darkHint" class="btn ghost small-btn">💡 Tipp</button>
+      <button id="droneBtn" class="btn ghost small-btn" aria-pressed="false" data-en="🔇 Spooky music off">🔇 Gruselmusik aus</button>
+      <button id="darkHint" class="btn ghost small-btn" data-en="💡 Hint">💡 Tipp</button>
       <div id="darkSlots" class="slots"></div>
     </div>
     <div class="game-wrap dark-wrap">
-      <canvas id="darkCanvas" aria-label="Dunkles Zirkuszelt, das du mit der Taschenlampe absuchst"></canvas>
+      <canvas id="darkCanvas" aria-label="Dunkles Zirkuszelt, das du mit der Taschenlampe absuchst" data-en-aria-label="A dark circus tent that you search with a flashlight"></canvas>
       <div id="darkOverlay" class="game-overlay">
         <h3 id="dkTitle"></h3>
         <p id="dkText"></p>
@@ -155,77 +163,77 @@
 
   <!-- ===== Studio ===== -->
   <section id="studio" class="panel wide reveal">
-    <h2><span class="ico">🎬</span> Leos Trickfilm-Studio</h2>
-    <p>Male Bild für Bild und lass es lebendig werden. Mit der <b>Zwiebelhaut</b> siehst du das vorige Bild blass durchscheinen. Dein Film wird automatisch gespeichert. Mit „GIF“ kannst du ihn verschicken.</p>
+    <h2 data-en="<span class=&quot;ico&quot;>🎬</span> Leo's Animation Studio"><span class="ico">🎬</span> Leos Trickfilm-Studio</h2>
+    <p data-en="Draw frame by frame and bring it to life. With <b>onion skin</b> you can see the previous frame faintly shining through. Your film is saved automatically. Use the GIF button to share it.">Male Bild für Bild und lass es lebendig werden. Mit der <b>Zwiebelhaut</b> siehst du das vorige Bild blass durchscheinen. Dein Film wird automatisch gespeichert. Mit „GIF“ kannst du ihn verschicken.</p>
     <div class="studio">
       <div class="studio-left">
         <div class="tools">
-          <button class="tool on" data-tool="pen" title="Stift">✏️ Stift</button>
-          <button class="tool" data-tool="glow" title="Leuchtstift">✨ Neon</button>
-          <button class="tool" data-tool="eraser" title="Radierer">🧽 Radierer</button>
-          <button class="tool" data-tool="stamp" title="Stempel">🐵 Stempel</button>
-          <button id="undoBtn" class="tool" title="Rückgängig (Strg+Z)">↩ Zurück</button>
-          <button id="clearBtn" class="tool" title="Bild leeren">🗑 Leeren</button>
+          <button class="tool on" data-tool="pen" title="Stift" data-en-title="Pen" data-en="✏️ Pen">✏️ Stift</button>
+          <button class="tool" data-tool="glow" title="Leuchtstift" data-en-title="Glow pen" data-en="✨ Neon">✨ Neon</button>
+          <button class="tool" data-tool="eraser" title="Radierer" data-en-title="Eraser" data-en="🧽 Eraser">🧽 Radierer</button>
+          <button class="tool" data-tool="stamp" title="Stempel" data-en-title="Stamp" data-en="🐵 Stamp">🐵 Stempel</button>
+          <button id="undoBtn" class="tool" title="Rückgängig (Strg+Z)" data-en-title="Undo (Ctrl+Z)" data-en="↩ Undo">↩ Zurück</button>
+          <button id="clearBtn" class="tool" title="Bild leeren" data-en-title="Clear frame" data-en="🗑 Clear">🗑 Leeren</button>
         </div>
-        <div class="canvas-wrap"><canvas id="animCanvas" aria-label="Zeichenfläche"></canvas></div>
+        <div class="canvas-wrap"><canvas id="animCanvas" aria-label="Zeichenfläche" data-en-aria-label="Drawing area"></canvas></div>
         <div id="stampRow" class="stamp-row" hidden></div>
         <div class="controls">
           <div id="palette" class="palette"></div>
-          <input id="colorPick" type="color" value="#ff3d9a" aria-label="Eigene Farbe">
-          <label class="rng">Größe <input id="sizeRange" type="range" min="2" max="40" value="6"><b id="sizeVal">6</b></label>
-          <label class="rng">Hintergrund
-            <select id="bgSel"><option value="space">Weltraum</option><option value="paper">Papier</option><option value="circus">Zirkus</option><option value="green">Greenscreen</option><option value="black">Schwarz</option></select>
+          <input id="colorPick" type="color" value="#ff3d9a" aria-label="Eigene Farbe" data-en-aria-label="Custom color">
+          <label class="rng"><span data-en="Size">Größe</span> <input id="sizeRange" type="range" min="2" max="40" value="6"><b id="sizeVal">6</b></label>
+          <label class="rng"><span data-en="Background">Hintergrund</span>
+            <select id="bgSel"><option value="space" data-en="Space">Weltraum</option><option value="paper" data-en="Paper">Papier</option><option value="circus" data-en="Circus">Zirkus</option><option value="green" data-en="Green screen">Greenscreen</option><option value="black" data-en="Black">Schwarz</option></select>
           </label>
         </div>
       </div>
       <div class="studio-right">
         <div class="play-row">
-          <button id="prevBtn" class="tool" aria-label="Voriges Bild">◀</button>
-          <button id="playBtn" class="btn">▶ Abspielen</button>
-          <button id="nextBtn" class="tool" aria-label="Nächstes Bild">▶</button>
+          <button id="prevBtn" class="tool" aria-label="Voriges Bild" data-en-aria-label="Previous frame">◀</button>
+          <button id="playBtn" class="btn" data-en="▶ Play">▶ Abspielen</button>
+          <button id="nextBtn" class="tool" aria-label="Nächstes Bild" data-en-aria-label="Next frame">▶</button>
         </div>
-        <label class="rng">Tempo <input id="fpsRange" type="range" min="1" max="24" value="8"><b><span id="fpsVal">8</span> B/s</b></label>
+        <label class="rng"><span data-en="Speed">Tempo</span> <input id="fpsRange" type="range" min="1" max="24" value="8"><b data-en="<span id=&quot;fpsVal&quot;>8</span> fps"><span id="fpsVal">8</span> B/s</b></label>
         <p id="frameInfo" class="small center"></p>
         <div class="row tight">
-          <button id="addBtn" class="tool">＋ Neues Bild</button>
-          <button id="dupBtn" class="tool">⧉ Kopieren</button>
-          <button id="delBtn" class="tool">✕ Löschen</button>
-          <button id="onionBtn" class="tool on" title="Vorheriges Bild blass anzeigen">🧅 Zwiebelhaut</button>
+          <button id="addBtn" class="tool" data-en="＋ New frame">＋ Neues Bild</button>
+          <button id="dupBtn" class="tool" data-en="⧉ Duplicate">⧉ Kopieren</button>
+          <button id="delBtn" class="tool" data-en="✕ Delete">✕ Löschen</button>
+          <button id="onionBtn" class="tool on" title="Vorheriges Bild blass anzeigen" data-en-title="Show the previous frame faintly" data-en="🧅 Onion skin">🧅 Zwiebelhaut</button>
         </div>
         <div class="row tight">
-          <button id="gifBtn" class="btn small-btn">⬇ Als GIF speichern</button>
-          <button id="pngBtn" class="btn ghost small-btn">🖼 Bild als PNG</button>
+          <button id="gifBtn" class="btn small-btn" data-en="⬇ Save as GIF">⬇ Als GIF speichern</button>
+          <button id="pngBtn" class="btn ghost small-btn" data-en="🖼 Frame as PNG">🖼 Bild als PNG</button>
         </div>
         <div class="row tight">
-          <button id="demoBtn" class="tool">🎞 Beispiel laden</button>
-          <button id="ideaBtn" class="tool">💡 Zeichen-Idee</button>
-          <button id="newBtn" class="tool">📄 Neu</button>
+          <button id="demoBtn" class="tool" data-en="🎞 Load example">🎞 Beispiel laden</button>
+          <button id="ideaBtn" class="tool" data-en="💡 Drawing idea">💡 Zeichen-Idee</button>
+          <button id="newBtn" class="tool" data-en="📄 New">📄 Neu</button>
         </div>
         <p id="ideaText" class="idea"></p>
         <p id="saveInfo" class="small muted"></p>
       </div>
     </div>
-    <div id="timeline" class="timeline" aria-label="Bilder deines Films"></div>
+    <div id="timeline" class="timeline" aria-label="Bilder deines Films" data-en-aria-label="Frames of your film"></div>
   </section>
 
   <!-- ===== Geheimzimmer ===== -->
   <section id="geheim" class="panel reveal">
-    <h2><span class="ico">🔐</span> Das Geheimzimmer</h2>
+    <h2 data-en="<span class=&quot;ico&quot;>🔐</span> The Secret Room"><span class="ico">🔐</span> Das Geheimzimmer</h2>
     <div id="secret" class="secret locked">
       <div class="lock">
         <div class="lock-ico">🔒</div>
-        <p><b>Verschlossen.</b> <span id="lockInfo"></span></p>
-        <p class="small">Schaffe alle Quests – oder kennst du einen berühmten Gamer-Code?</p>
+        <p data-en="<b>Locked.</b> <span id=&quot;lockInfo&quot;></span>"><b>Verschlossen.</b> <span id="lockInfo"></span></p>
+        <p class="small" data-en="Complete all quests – or do you know a famous gamer code?">Schaffe alle Quests – oder kennst du einen berühmten Gamer-Code?</p>
       </div>
       <div class="letter">
         <div class="letter-card">
-          <p class="eyebrow">★ GEHEIMBRIEF ★</p>
+          <p class="eyebrow" data-en="★ SECRET LETTER ★">★ GEHEIMBRIEF ★</p>
           <div id="letterBody"></div>
           <p id="letterFrom" class="from"></p>
         </div>
         <div class="row center-row">
-          <button id="cert" class="btn">🎖 Astronauten-Ausweis speichern</button>
-          <button id="spaceRain" class="btn ghost">🍌 Affen-Regen</button>
+          <button id="cert" class="btn" data-en="🎖 Save astronaut ID">🎖 Astronauten-Ausweis speichern</button>
+          <button id="spaceRain" class="btn ghost" data-en="🍌 Monkey rain">🍌 Affen-Regen</button>
         </div>
       </div>
     </div>
@@ -233,11 +241,12 @@
 </main>
 
 <footer>
-  <p>Gebaut mit ❤️ und ein bisschen Glitch, für <span data-name>Leo</span> · Alles läuft direkt auf deinem Gerät, nichts wird gesendet.</p>
-  <p class="small">Geheimtipp: ↑ ↑ ↓ ↓ ← → ← → B A</p>
+  <p data-en="Built with ❤️ and a bit of glitch, for <span data-name>Leo</span> · Everything runs on your device, nothing is sent.">Gebaut mit ❤️ und ein bisschen Glitch, für <span data-name>Leo</span> · Alles läuft direkt auf deinem Gerät, nichts wird gesendet.</p>
+  <p class="small" data-en="Secret tip: ↑ ↑ ↓ ↓ ← → ← → B A">Geheimtipp: ↑ ↑ ↓ ↓ ← → ← → B A</p>
 </footer>
 
 <script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/stars.js"></script>
 <script src="js/main.js"></script>

@@ -23,7 +23,7 @@
     3: { apes: 11, time: 50, dark: 200, bossAt: 5,  bossSp: 100, apeSp: 186 }
   };
   const NEON = ['#3df2ff', '#ff3d9a', '#ffd23d', '#8dff5a', '#b07bff', '#ff8ad8'];
-  const QUOTES = ['»Die Show ist noch nicht vorbei...«', '»Bleib doch noch ein bisschen!«', '»Ich sehe dich, kleiner Astronaut.«', '»Tag! Du bist es!«', '»Applaus, Applaus...«'];
+  const QUOTES = T(['»Die Show ist noch nicht vorbei...«', '»Bleib doch noch ein bisschen!«', '»Ich sehe dich, kleiner Astronaut.«', '»Tag! Du bist es!«', '»Applaus, Applaus...«'], ['"The show is not over yet..."', '"Stay a little longer!"', '"I see you, little astronaut."', '"Tag! You are it!"', '"Applause, applause..."']);
 
   let state = 'menu', level = 1, score = 0, levelScore0 = 0;
   let best = +(localStorage.getItem('leo.best') || 0);
@@ -58,7 +58,7 @@
     timeLeft = c.time; lives = 3; tagged = 0; combo = 0; comboT = 0; dashT = 0; dashCd = 0; invul = 0;
     itemT = rand(7, 11); bossT = c.bossAt; quoteT = 12; shake = 0; flash = 0; levelScore0 = score;
     state = 'playing'; ov.hidden = true;
-    say(level === 1 ? 'Tagge alle Glitch-Affen!' : level === 2 ? 'Das Licht geht aus...' : 'Er ist wütend. Lauf!', 3.5);
+    say(level === 1 ? T('Tagge alle Glitch-Affen!', 'Tag all the Glitch Monkeys!') : level === 2 ? T('Das Licht geht aus...', 'The lights are going out...') : T('Er ist wütend. Lauf!', 'He is furious. Run!'), 3.5);
   }
 
   function showOv(title, text, label, fn) {
@@ -68,11 +68,13 @@
 
   function showMenu() {
     state = 'menu';
-    showOv('Affen-Jagd im All',
-      'Du bist der <b style="color:#ff6a1f">Lava-Affe</b>! Tagge alle <b style="color:#3df2ff">Glitch-Affen</b>, bevor die Zeit abläuft – und weich dem <b style="color:#b07bff">Direktor</b> aus.' +
-      '<br><small>🖥️ WASD / Pfeiltasten &nbsp;·&nbsp; Leertaste = Schwung-Sprung (macht dich kurz unverwundbar) &nbsp;·&nbsp; 📱 Finger gedrückt halten = hinlaufen, doppeltippen = Sprung</small>' +
-      (best ? '<br><small>🏆 Dein Rekord: ' + best + ' Punkte</small>' : ''),
-      'Spiel starten', () => { score = 0; startLevel(1); });
+    showOv(T('Affen-Jagd im All', 'Monkey Tag in Space'),
+      T('Du bist der <b style="color:#ff6a1f">Lava-Affe</b>! Tagge alle <b style="color:#3df2ff">Glitch-Affen</b>, bevor die Zeit abläuft – und weich dem <b style="color:#b07bff">Direktor</b> aus.',
+        'You are the <b style="color:#ff6a1f">Lava Monkey</b>! Tag all the <b style="color:#3df2ff">Glitch Monkeys</b> before time runs out – and dodge the <b style="color:#b07bff">Director</b>.') +
+      T('<br><small>🖥️ WASD / Pfeiltasten &nbsp;·&nbsp; Leertaste = Schwung-Sprung (macht dich kurz unverwundbar) &nbsp;·&nbsp; 📱 Finger gedrückt halten = hinlaufen, doppeltippen = Sprung</small>',
+        '<br><small>🖥️ WASD / arrow keys &nbsp;·&nbsp; Space bar = swing dash (makes you briefly invincible) &nbsp;·&nbsp; 📱 hold your finger down = run there, double-tap = dash</small>') +
+      (best ? T('<br><small>🏆 Dein Rekord: ' + best + ' Punkte</small>', '<br><small>🏆 Your record: ' + best + ' points</small>') : ''),
+      T('Spiel starten', 'Start game'), () => { score = 0; startLevel(1); });
   }
 
   function winLevel() {
@@ -82,14 +84,17 @@
     sfx('win');
     for (let i = 0; i < 40; i++) burst(rand(100, W - 100), rand(80, H - 80), NEON[i % NEON.length], 1);
     if (level < 3) {
-      showOv('Level ' + level + ' geschafft! 🎉',
-        'Zeitbonus: <b>+' + bonus + '</b> &nbsp;·&nbsp; Punkte: <b>' + score + '</b><br><small>' +
-        (level === 1 ? 'Achtung: Im nächsten Level geht das Licht aus...' : 'Letztes Level: Der Direktor ist richtig sauer.') + '</small>',
-        'Weiter zu Level ' + (level + 1), () => startLevel(level + 1));
+      showOv(T('Level ' + level + ' geschafft! 🎉', 'Level ' + level + ' complete! 🎉'),
+        T('Zeitbonus: <b>+' + bonus + '</b> &nbsp;·&nbsp; Punkte: <b>' + score + '</b><br><small>' +
+          (level === 1 ? 'Achtung: Im nächsten Level geht das Licht aus...' : 'Letztes Level: Der Direktor ist richtig sauer.') + '</small>',
+          'Time bonus: <b>+' + bonus + '</b> &nbsp;·&nbsp; Points: <b>' + score + '</b><br><small>' +
+          (level === 1 ? 'Watch out: the lights go out in the next level...' : 'Final level: the Director is really angry.') + '</small>'),
+        T('Weiter zu Level ', 'On to level ') + (level + 1), () => startLevel(level + 1));
     } else {
-      showOv('Du bist der Affen-König des Alls! 👑',
-        'Alle Glitch-Affen getaggt, den Direktor ausgetrickst.<br>Endpunktzahl: <b>' + score + '</b> &nbsp;·&nbsp; Rekord: <b>' + best + '</b>',
-        'Nochmal spielen', () => { score = 0; startLevel(1); });
+      showOv(T('Du bist der Affen-König des Alls! 👑', 'You are the Monkey King of space! 👑'),
+        T('Alle Glitch-Affen getaggt, den Direktor ausgetrickst.<br>Endpunktzahl: <b>' + score + '</b> &nbsp;·&nbsp; Rekord: <b>' + best + '</b>',
+          'All Glitch Monkeys tagged, Director outsmarted.<br>Final score: <b>' + score + '</b> &nbsp;·&nbsp; Record: <b>' + best + '</b>'),
+        T('Nochmal spielen', 'Play again'), () => { score = 0; startLevel(1); });
       if (window.Quests) window.Quests.complete('game');
       if (window.FX) window.FX.fireworks(6);
     }
@@ -98,8 +103,8 @@
   function lose(reason) {
     state = 'over'; sfx('lose');
     if (score > best) { best = score; localStorage.setItem('leo.best', best); }
-    showOv('Die Show ist vorbei 💀', reason + '<br>Punkte: <b>' + score + '</b>',
-      'Level ' + level + ' nochmal', () => { score = levelScore0; startLevel(level); });
+    showOv(T('Die Show ist vorbei 💀', 'The show is over 💀'), reason + T('<br>Punkte: <b>', '<br>Points: <b>') + score + '</b>',
+      T('Level ' + level + ' nochmal', 'Retry level ' + level), () => { score = levelScore0; startLevel(level); });
   }
 
   /* ---------- Effekte ---------- */
@@ -139,8 +144,8 @@
     const dx = P.x - boss.x, dy = P.y - boss.y, d = Math.hypot(dx, dy) || 1;
     P.vx = dx / d * 380; P.vy = dy / d * 380;
     burst(P.x, P.y, '#ff3d3d', 24);
-    if (lives <= 0) lose('Der Direktor hat dich geschnappt...');
-    else say(lives === 1 ? 'Nur noch ein Leben!' : 'Autsch! Springen macht unverwundbar.', 2.5);
+    if (lives <= 0) lose(T('Der Direktor hat dich geschnappt...', 'The Director caught you...'));
+    else say(lives === 1 ? T('Nur noch ein Leben!', 'Only one life left!') : T('Autsch! Springen macht unverwundbar.', 'Ouch! Dashing makes you invincible.'), 2.5);
   }
 
   function collideRocks(o, extra) {
@@ -167,7 +172,7 @@
 
     timeLeft -= dt; comboT -= dt; dashT -= dt; dashCd -= dt; invul -= dt;
     if (timeLeft <= 10 && timeLeft > 0) { tickT -= dt; if (tickT <= 0) { tickT = 1; sfx('tick'); } }
-    if (timeLeft <= 0) { timeLeft = 0; lose('Die Zeit ist abgelaufen!'); return; }
+    if (timeLeft <= 0) { timeLeft = 0; lose(T('Die Zeit ist abgelaufen!', 'Time is up!')); return; }
 
     // Eingabe
     let ix = 0, iy = 0;
@@ -221,7 +226,7 @@
       if (bossT <= 0) {
         const side = Math.floor(Math.random() * 4);
         boss = { x: side === 0 ? -40 : side === 1 ? W + 40 : rand(100, W - 100), y: side === 2 ? -40 : side === 3 ? H + 40 : rand(100, H - 100), r: 32, vx: 0, vy: 0 };
-        say('Der Direktor ist erwacht!', 3); sfx('thump'); shake = .4;
+        say(T('Der Direktor ist erwacht!', 'The Director has awakened!'), 3); sfx('thump'); shake = .4;
       }
     } else {
       const dx = P.x - boss.x, dy = P.y - boss.y, d = Math.hypot(dx, dy) || 1;
@@ -247,8 +252,8 @@
       const it = items[i]; it.age += dt;
       if (Math.hypot(it.x - P.x, it.y - P.y) < P.r + 20) {
         items.splice(i, 1); sfx('item'); dashCd = 0; burst(it.x, it.y, '#ffd23d', 12);
-        if (it.type === 'star') { timeLeft += 4; score += 50; pop(it.x, it.y - 20, '+4 Sek.', '#ffd23d'); }
-        else if (lives < 3) { lives++; pop(it.x, it.y - 20, '+1 Leben', '#ff7ab8'); }
+        if (it.type === 'star') { timeLeft += 4; score += 50; pop(it.x, it.y - 20, T('+4 Sek.', '+4 sec'), '#ffd23d'); }
+        else if (lives < 3) { lives++; pop(it.x, it.y - 20, T('+1 Leben', '+1 life'), '#ff7ab8'); }
         else { score += 150; pop(it.x, it.y - 20, '+150', '#ffd23d'); }
       } else if (it.age > 14) items.splice(i, 1);
     }
@@ -392,7 +397,7 @@
       if (!blink) {
         if (dashT > 0) { g.save(); g.globalAlpha = .35; ape(P.x - P.vx * .03, P.y - P.vy * .03, P.r, '#ff6a1f', { t: tt, face: P.face, moving: true }); g.restore(); }
         ape(P.x, P.y, P.r, '#ff6a1f', { t: tt, moving: Math.hypot(P.vx, P.vy) > 40, face: P.face, glow: '#ff3d00', eye: '#fff' });
-        g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '12px Fredoka, sans-serif'; g.textAlign = 'center'; g.fillText('DU', P.x, P.y - P.r * 1.75);
+        g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '12px Fredoka, sans-serif'; g.textAlign = 'center'; g.fillText(T('DU', 'YOU'), P.x, P.y - P.r * 1.75);
       }
     }
 
@@ -444,7 +449,7 @@
     g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(14, H - 26, w, 8);
     g.fillStyle = pct >= 1 ? '#8dff5a' : '#ff6a1f'; g.fillRect(14, H - 26, w * pct, 8);
     g.font = '12px Fredoka, sans-serif'; g.textAlign = 'left'; g.fillStyle = '#fff';
-    g.fillText(pct >= 1 ? 'SPRUNG BEREIT' : 'Sprung lädt...', 14, H - 36);
+    g.fillText(pct >= 1 ? T('SPRUNG BEREIT', 'DASH READY') : T('Sprung lädt...', 'Dash charging...'), 14, H - 36);
     if (msgT > 0 && state === 'playing') {
       g.globalAlpha = clamp(msgT, 0, 1); g.textAlign = 'center'; g.font = '22px Bungee, Impact, sans-serif';
       g.strokeStyle = '#000'; g.lineWidth = 5; g.strokeText(msg, W / 2, H - 70); g.fillStyle = '#fff'; g.fillText(msg, W / 2, H - 70);

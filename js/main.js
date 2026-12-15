@@ -60,7 +60,7 @@
 
   /* ---------- Quests ---------- */
   window.Quests = (function () {
-    const NAMES = { cake: 'Kerzen auspusten', game: 'Affen-Jagd gewinnen', grusel: 'Alle Grusel-Dinge finden', studio: 'Trickfilm animieren' };
+    const NAMES = { cake: T('Kerzen auspusten', 'Blow out the candles'), game: T('Affen-Jagd gewinnen', 'Win Monkey Tag'), grusel: T('Alle Grusel-Dinge finden', 'Find all the spooky things'), studio: T('Trickfilm animieren', 'Animate a film') };
     let done = JSON.parse(localStorage.getItem('leo.quests') || '{}');
     function render() {
       let n = 0;
@@ -69,7 +69,7 @@
       $('questBar').style.width = (n / 4 * 100) + '%';
       const unlocked = n === 4 || localStorage.getItem('leo.secret') === '1';
       $('secret').classList.toggle('locked', !unlocked);
-      $('lockInfo').textContent = n === 4 ? '' : 'Noch ' + (4 - n) + ' Quest' + (4 - n === 1 ? '' : 's') + ' bis zum Geheimzimmer.';
+      $('lockInfo').textContent = n === 4 ? '' : T('Noch ' + (4 - n) + ' Quest' + (4 - n === 1 ? '' : 's') + ' bis zum Geheimzimmer.', (4 - n) + ' more quest' + (4 - n === 1 ? '' : 's') + ' until the Secret Room.');
       document.querySelectorAll('.nav a[href="#geheim"]').forEach(a => a.classList.toggle('unlocked', unlocked));
     }
     function complete(id) {
@@ -78,7 +78,7 @@
       render(); sfx('fanfare');
       window.FX.confetti(innerWidth / 2, innerHeight / 3, 70);
       const left = 4 - Object.keys(done).length;
-      window.toast('✅ Quest geschafft: ' + NAMES[id] + (left ? ' · noch ' + left + ' offen' : ' · ALLE GESCHAFFT! Das Geheimzimmer ist offen 🔓'));
+      window.toast(T('✅ Quest geschafft: ', '✅ Quest complete: ') + NAMES[id] + (left ? T(' · noch ' + left + ' offen', ' · ' + left + ' to go') : T(' · ALLE GESCHAFFT! Das Geheimzimmer ist offen 🔓', ' · ALL DONE! The Secret Room is open 🔓')));
       if (!left) { setTimeout(() => window.FX.fireworks(7), 600); }
     }
     return { complete, render, done: () => done, reset() { done = {}; localStorage.removeItem('leo.quests'); render(); } };
@@ -86,14 +86,14 @@
 
   /* ---------- Startbildschirm ---------- */
   const LINES = [
-    '> LEO-OS v12.0 fährt hoch ...',
-    '> Scanne Weltraum ........ OK',
-    '> Lade Affen ........ OK (7 Stück, alle verdächtig)',
-    '> Wecke den Direktor ........ lieber nicht',
-    '> Suche Geburtstagskind ........',
-    '> GEFUNDEN: ' + CFG.name.toUpperCase(),
-    '> ALTER: ' + (CFG.alter - 1) + ' → ' + CFG.alter + '    [ LEVEL UP! ]',
-    '> Warnung: Diese Seite enthält Glitches, Gorillas und leichtes Gruseln.'
+    T('> LEO-OS v12.0 fährt hoch ...', '> LEO-OS v12.0 booting up ...'),
+    T('> Scanne Weltraum ........ OK', '> Scanning outer space ........ OK'),
+    T('> Lade Affen ........ OK (7 Stück, alle verdächtig)', '> Loading monkeys ........ OK (7 of them, all suspicious)'),
+    T('> Wecke den Direktor ........ lieber nicht', '> Waking the Director ........ better not'),
+    T('> Suche Geburtstagskind ........', '> Searching for birthday kid ........'),
+    T('> GEFUNDEN: ', '> FOUND: ') + CFG.name.toUpperCase(),
+    T('> ALTER: ', '> AGE: ') + (CFG.alter - 1) + ' → ' + CFG.alter + '    [ LEVEL UP! ]',
+    T('> Warnung: Diese Seite enthält Glitches, Gorillas und leichtes Gruseln.', '> Warning: This page contains glitches, gorillas and mild spookiness.')
   ];
   (function boot() {
     const el = $('bootText'), btn = $('bootBtn'), root = $('boot');
@@ -119,17 +119,17 @@
   /* ---------- Titel & Brief aus der Config ---------- */
   document.querySelectorAll('[data-name]').forEach(e => e.textContent = CFG.name);
   document.querySelectorAll('[data-age]').forEach(e => e.textContent = CFG.alter);
-  $('letterFrom').textContent = CFG.von ? 'Von ' + CFG.von : 'Von allen, die dich mögen';
-  $('letterBody').innerHTML = (CFG.brief || []).map(p => '<p>' + p.replace(/</g, '&lt;') + '</p>').join('');
+  $('letterFrom').textContent = CFG.von ? T('Von ', 'From ') + CFG.von : T('Von allen, die dich mögen', 'From everyone who likes you');
+  $('letterBody').innerHTML = ((window.LANG === 'en' && CFG.brief_en) || CFG.brief || []).map(p => '<p>' + p.replace(/</g, '&lt;') + '</p>').join('');
 
   /* ---------- Geburtstagstorte ---------- */
   (function cake() {
     const row = $('candles'); let out = 0; const TOTAL = CFG.alter;
     function build() {
-      row.innerHTML = ''; out = 0; $('cakeInfo').textContent = 'Klick auf die Kerzen – oder halte die Maus darüber und wische drüber!';
+      row.innerHTML = ''; out = 0; $('cakeInfo').textContent = T('Klick auf die Kerzen – oder halte die Maus gedrückt und wische drüber!', 'Click the candles – or hold the mouse button and swipe across them!');
       $('wishOut').textContent = '';
       for (let i = 0; i < TOTAL; i++) {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'candle'; b.setAttribute('aria-label', 'Kerze ' + (i + 1) + ' auspusten');
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'candle'; b.setAttribute('aria-label', T('Kerze ' + (i + 1) + ' auspusten', 'Blow out candle ' + (i + 1)));
         b.style.setProperty('--c', ['#ff3d9a', '#3df2ff', '#ffd23d', '#8dff5a', '#b07bff', '#ff8ad8'][i % 6]);
         b.style.setProperty('--d', (i % 4) * .15 + 's');
         b.innerHTML = '<i class="flame"></i><i class="stick"></i>';
@@ -141,14 +141,14 @@
       if (b.classList.contains('out')) return;
       b.classList.add('out'); out++; sfx('blow');
       const r = b.getBoundingClientRect(); window.FX.confetti(r.left + r.width / 2, r.top, 6);
-      $('cakeInfo').textContent = out < TOTAL ? 'Noch ' + (TOTAL - out) + ' Kerze' + (TOTAL - out === 1 ? '' : 'n') + '...' : '';
+      $('cakeInfo').textContent = out < TOTAL ? T('Noch ' + (TOTAL - out) + ' Kerze' + (TOTAL - out === 1 ? '' : 'n') + '...', (TOTAL - out) + ' candle' + (TOTAL - out === 1 ? '' : 's') + ' left...') : '';
       if (out === TOTAL) allOut();
     }
     function allOut() {
       sfx('melody'); window.FX.fireworks(5);
       const w = $('wish').value.trim();
-      $('cakeInfo').textContent = '🎉 Alle ' + TOTAL + ' Kerzen aus! Dein Wunsch fliegt jetzt ins All...';
-      if (w) { const s = $('wishOut'); s.textContent = '✨ „' + w + '“ ✨'; s.classList.remove('fly'); void s.offsetWidth; s.classList.add('fly'); }
+      $('cakeInfo').textContent = T('🎉 Alle ' + TOTAL + ' Kerzen aus! Dein Wunsch fliegt jetzt ins All...', '🎉 All ' + TOTAL + ' candles are out! Your wish is flying into space now...');
+      if (w) { const s = $('wishOut'); s.textContent = T('✨ „' + w + '“ ✨', '✨ “' + w + '” ✨'); s.classList.remove('fly'); void s.offsetWidth; s.classList.add('fly'); }
       window.Quests.complete('cake');
     }
     $('relight').addEventListener('click', () => { build(); sfx('click'); });
@@ -169,10 +169,39 @@
       const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } }), { threshold: .08 });
       document.querySelectorAll('.reveal').forEach(el => rv.observe(el));
     } else document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+  })();
 
-    const sb = $('soundBtn');
-    const paint = () => { sb.textContent = window.Sound.enabled ? '🔊' : '🔇'; sb.setAttribute('aria-pressed', window.Sound.enabled); };
+
+  /* ---------- Einstellungs-Menü (Ton, Sprache, Zurücksetzen) ---------- */
+  (function settings() {
+    const btn = $('settingsBtn'), menu = $('settingsMenu'), sb = $('soundBtn'), lb = $('langBtn'), rb = $('resetBtn');
+    let armed = false, armT;
+    function paint() {
+      const on = window.Sound.enabled;
+      sb.textContent = on ? T('🔊 Ton: an', '🔊 Sound: on') : T('🔇 Ton: aus', '🔇 Sound: off');
+      sb.setAttribute('aria-pressed', on);
+      lb.textContent = T('🌐 Sprache: Deutsch  →  English', '🌐 Language: English  →  Deutsch');
+      rb.textContent = armed ? T('⚠️ Wirklich alles löschen? Nochmal klicken', '⚠️ Really erase everything? Click again') : T('🔄 Seite zurücksetzen', '🔄 Reset website');
+      rb.classList.toggle('armed', armed);
+    }
+    function open(on) { menu.hidden = !on; btn.setAttribute('aria-expanded', on); if (!on) { armed = false; clearTimeout(armT); paint(); } }
+    btn.addEventListener('click', e => { e.stopPropagation(); sfx('click'); open(menu.hidden); });
+    menu.addEventListener('click', e => e.stopPropagation());
+    document.addEventListener('click', () => { if (!menu.hidden) open(false); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { open(false); btn.focus(); } });
     sb.addEventListener('click', () => { window.Sound.set(!window.Sound.enabled); window.Sound.resume(); paint(); sfx('click'); });
+    lb.addEventListener('click', () => { window.setLang(window.LANG === 'en' ? 'de' : 'en'); });
+    rb.addEventListener('click', () => {
+      if (!armed) { armed = true; paint(); clearTimeout(armT); armT = setTimeout(() => { armed = false; paint(); }, 4500); sfx('click'); return; }
+      // Alles löschen (Sprache und Ton-Einstellung bleiben)
+      window.__leoResetting = true;
+      try {
+        Object.keys(localStorage).filter(k => k.indexOf('leo.') === 0 && k !== 'leo.lang' && k !== 'leo.sound').forEach(k => localStorage.removeItem(k));
+        sessionStorage.clear();
+      } catch (e) {}
+      window.Sound.drone(false);
+      location.reload();
+    });
     paint();
   })();
 
@@ -187,7 +216,7 @@
     }, { passive: true });
     svg.addEventListener('click', () => {
       sfx('glitch'); svg.classList.remove('zap'); void svg.getBoundingClientRect(); svg.classList.add('zap');
-      const lines = ['Bzzzt! Hallo Leo!', 'Ich bin NICHT der Direktor. Ehrlich.', 'Hast du schon alle Grusel-Dinge in der dunklen Manege gefunden?', 'Tipp: ↑ ↑ ↓ ↓ ← → ← → B A', 'Affen sind schnell. Du bist schneller.', 'Alles Gute zum 12.! 🎂'];
+      const lines = T(['Bzzzt! Hallo Leo!', 'Ich bin NICHT der Direktor. Ehrlich.', 'Hast du schon alle Grusel-Dinge in der dunklen Manege gefunden?', 'Tipp: ↑ ↑ ↓ ↓ ← → ← → B A', 'Affen sind schnell. Du bist schneller.', 'Alles Gute zum 12.! 🎂'], ['Bzzzt! Hello Leo!', 'I am NOT the Director. Honestly.', 'Have you found all the spooky things in the dark tent yet?', 'Tip: ↑ ↑ ↓ ↓ ← → ← → B A', 'Monkeys are fast. You are faster.', 'Happy 12th birthday! 🎂']);
       window.toast(lines[Math.floor(Math.random() * lines.length)]);
     });
   })();
@@ -203,15 +232,15 @@
       g.strokeStyle = '#3df2ff'; g.lineWidth = 4; g.strokeRect(40, 60, 1120, 680);
       g.strokeStyle = '#ff3d9a'; g.lineWidth = 2; g.strokeRect(54, 74, 1092, 652);
       g.textAlign = 'center'; g.fillStyle = '#ffd23d'; g.font = '700 34px Bungee, Impact, sans-serif';
-      g.fillText('★ LEOS KOSMISCHER ZIRKUS ★', 600, 150);
-      g.fillStyle = '#fff'; g.font = '700 64px Bungee, Impact, sans-serif'; g.fillText('OFFIZIELLER', 600, 245);
-      g.fillStyle = '#ff3d9a'; g.font = '700 84px Bungee, Impact, sans-serif'; g.fillText('ZIRKUS-ASTRONAUT', 600, 335);
-      g.fillStyle = '#b9a9de'; g.font = '28px Fredoka, sans-serif'; g.fillText('Hiermit wird feierlich bestätigt, dass', 600, 410);
+      g.fillText(T('★ LEOS KOSMISCHER ZIRKUS ★', "★ LEO'S COSMIC CIRCUS ★"), 600, 150);
+      g.fillStyle = '#fff'; g.font = '700 64px Bungee, Impact, sans-serif'; g.fillText(T('OFFIZIELLER', 'OFFICIAL'), 600, 245);
+      g.fillStyle = '#ff3d9a'; g.font = '700 84px Bungee, Impact, sans-serif'; g.fillText(T('ZIRKUS-ASTRONAUT', 'CIRCUS ASTRONAUT'), 600, 335);
+      g.fillStyle = '#b9a9de'; g.font = '28px Fredoka, sans-serif'; g.fillText(T('Hiermit wird feierlich bestätigt, dass', 'It is hereby solemnly certified that'), 600, 410);
       g.fillStyle = '#3df2ff'; g.font = '700 110px Bungee, Impact, sans-serif'; g.fillText(CFG.name.toUpperCase(), 600, 530);
       g.fillStyle = '#fff'; g.font = '30px Fredoka, sans-serif';
-      g.fillText('Affen getaggt, Gruselenden gefunden, Trickfilme gedreht', 600, 595);
-      g.fillText('und mit ' + CFG.alter + ' Jahren offiziell auf Level ' + CFG.alter + ' aufgestiegen ist.', 600, 640);
-      g.fillStyle = '#ffd23d'; g.font = '700 26px Bungee, Impact, sans-serif'; g.fillText(CFG.datum ? 'Ausgestellt am ' + CFG.datum : 'Level ' + CFG.alter, 600, 700);
+      g.fillText(T('Affen getaggt, Gruseldinge gefunden, Trickfilme gedreht', 'has tagged monkeys, found spooky things, made animations'), 600, 595);
+      g.fillText(T('und mit ' + CFG.alter + ' Jahren offiziell auf Level ' + CFG.alter + ' aufgestiegen ist.', 'and at the age of ' + CFG.alter + ' has officially reached Level ' + CFG.alter + '.'), 600, 640);
+      g.fillStyle = '#ffd23d'; g.font = '700 26px Bungee, Impact, sans-serif'; g.fillText(CFG.datum ? T('Ausgestellt am ' + CFG.datum, 'Issued on ' + (CFG.datum_en || CFG.datum)) : 'Level ' + CFG.alter, 600, 700);
       g.font = '56px serif'; g.fillText('🚀', 130, 640); g.fillText('🦍', 1070, 640); g.fillText('🎩', 130, 220); g.fillText('🪐', 1070, 220);
       c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'leo-zirkus-astronaut.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
       sfx('win'); window.FX.confetti(innerWidth / 2, innerHeight / 2, 80);
@@ -237,7 +266,7 @@
       const k = e.key.toLowerCase(); i = k === seq[i] ? i + 1 : (k === seq[0] ? 1 : 0);
       if (i === seq.length) {
         i = 0; localStorage.setItem('leo.secret', '1'); window.Quests.render();
-        window.toast('🎮 KONAMI-CODE! Geheimzimmer entsperrt + Affen-Regen!'); window.rain();
+        window.toast(T('🎮 KONAMI-CODE! Geheimzimmer entsperrt + Affen-Regen!', '🎮 KONAMI CODE! Secret Room unlocked + monkey rain!')); window.rain();
         setTimeout(() => $('geheim').scrollIntoView({ behavior: 'smooth' }), 1200);
       }
     });
