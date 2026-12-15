@@ -9,7 +9,7 @@ window.LEO = {
 
   // Von wem ist die Überraschung? (z. B. "Deine Freunde" oder ein Name)
   // Leer lassen = "Von allen, die dich mögen".
-  von: "",
+  von: "Sefora & Louis",
 
   // Der Geheimbrief, den Leo bekommt, wenn er alle 4 Quests geschafft hat.
   // Jeder Eintrag ist ein Absatz.

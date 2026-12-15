@@ -4,7 +4,7 @@ Eine Geburtstags-Überraschung zum 12. Geburtstag: eine kleine Website mit
 
 - 🎂 **Geburtstagstorte** mit Wunsch (12 Kerzen auspusten)
 - 🦍 **Affen-Jagd im All**, ein Fangen-Spiel mit 3 Leveln, Dunkelheit und dem schwebenden Direktor
-- 👻 **Station Zirkus-9**, eine Gruselgeschichte, in der man selbst entscheidet (5 Enden, 1 geheimes)
+- 👻 **Die dunkle Manege**, eine Taschenlampen-Suche mit 6 versteckten Grusel-Dingen, Schreck-Momenten und einer Überraschung am Ende
 - 🎬 **Trickfilm-Studio** zum Zeichnen, Animieren und als GIF speichern
 - 🏆 **4 Quests**, die das 🔐 **Geheimzimmer** mit Brief und Astronauten-Ausweis freischalten
 - 🎮 einen geheimen Code (Tipp: ein Klassiker der Videospiel-Geschichte)

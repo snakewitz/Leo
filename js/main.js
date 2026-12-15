@@ -60,7 +60,7 @@
 
   /* ---------- Quests ---------- */
   window.Quests = (function () {
-    const NAMES = { cake: 'Kerzen auspusten', game: 'Affen-Jagd gewinnen', story: '2 Gruselenden finden', studio: 'Trickfilm animieren' };
+    const NAMES = { cake: 'Kerzen auspusten', game: 'Affen-Jagd gewinnen', grusel: 'Alle Grusel-Dinge finden', studio: 'Trickfilm animieren' };
     let done = JSON.parse(localStorage.getItem('leo.quests') || '{}');
     function render() {
       let n = 0;
@@ -86,7 +86,7 @@
 
   /* ---------- Startbildschirm ---------- */
   const LINES = [
-    '> DIGITAL-ZIRKUS-OS v12.0 startet ...',
+    '> LEO-OS v12.0 fährt hoch ...',
     '> Scanne Weltraum ........ OK',
     '> Lade Affen ........ OK (7 Stück, alle verdächtig)',
     '> Wecke den Direktor ........ lieber nicht',
@@ -187,7 +187,7 @@
     }, { passive: true });
     svg.addEventListener('click', () => {
       sfx('glitch'); svg.classList.remove('zap'); void svg.getBoundingClientRect(); svg.classList.add('zap');
-      const lines = ['Bzzzt! Hallo Leo!', 'Ich bin NICHT der Direktor. Ehrlich.', 'Hast du schon alle Enden der Story gefunden?', 'Tipp: ↑ ↑ ↓ ↓ ← → ← → B A', 'Affen sind schnell. Du bist schneller.', 'Alles Gute zum 12.! 🎂'];
+      const lines = ['Bzzzt! Hallo Leo!', 'Ich bin NICHT der Direktor. Ehrlich.', 'Hast du schon alle Grusel-Dinge in der dunklen Manege gefunden?', 'Tipp: ↑ ↑ ↓ ↓ ← → ← → B A', 'Affen sind schnell. Du bist schneller.', 'Alles Gute zum 12.! 🎂'];
       window.toast(lines[Math.floor(Math.random() * lines.length)]);
     });
   })();

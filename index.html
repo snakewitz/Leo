@@ -33,7 +33,7 @@
     <a href="#kuchen">Torte</a>
     <a href="#quests">Quests</a>
     <a href="#spiel">Spiel</a>
-    <a href="#story">Story</a>
+    <a href="#grusel">Grusel</a>
     <a href="#studio">Studio</a>
     <a href="#geheim">Geheim</a>
   </nav>
@@ -53,7 +53,7 @@
       <p class="lead">Willkommen in <b>Leos Kosmischem Zirkus</b>: einer Raumstation voller Affen, Geheimnisse und Gruselgeschichten. Nur für dich gebaut.</p>
       <div class="row">
         <a class="btn" href="#spiel">🦍 Zur Affen-Jagd</a>
-        <a class="btn ghost" href="#story">👻 Gruselstory</a>
+        <a class="btn ghost" href="#grusel">👻 Grusel-Suche</a>
         <a class="btn ghost" href="#studio">🎬 Trickfilm-Studio</a>
       </div>
       <p class="hint">Tipp: Klick mal auf den Raumfahrer. Und es gibt einen geheimen Code ...</p>
@@ -113,7 +113,7 @@
     <div class="quest-grid">
       <a class="quest" data-quest="cake" href="#kuchen"><span>🎂</span><b>Kerzen auspusten</b><small>Alle auf der Torte</small><em>✔</em></a>
       <a class="quest" data-quest="game" href="#spiel"><span>🦍</span><b>Affen-König werden</b><small>Alle 3 Level der Affen-Jagd gewinnen</small><em>✔</em></a>
-      <a class="quest" data-quest="story" href="#story"><span>👻</span><b>Gruselmeister</b><small>2 verschiedene Enden der Story finden</small><em>✔</em></a>
+      <a class="quest" data-quest="grusel" href="#grusel"><span>👻</span><b>Gruselmeister</b><small>Alle 6 versteckten Dinge in der dunklen Manege finden</small><em>✔</em></a>
       <a class="quest" data-quest="studio" href="#studio"><span>🎬</span><b>Trickfilm-Regisseur</b><small>Mindestens 5 Bilder malen und abspielen (oder als GIF speichern)</small><em>✔</em></a>
     </div>
   </section>
@@ -133,28 +133,24 @@
     <div class="game-tools"><button id="dashBtn" class="btn ghost small-btn">💨 Schwung-Sprung</button><span class="small">Leertaste / Doppeltippen · macht dich kurz unverwundbar</span></div>
   </section>
 
-  <!-- ===== Story ===== -->
-  <section id="story" class="panel wide reveal">
-    <h2><span class="ico">👻</span> Station Zirkus-9</h2>
-    <p>Eine Gruselgeschichte, in der <b>du</b> entscheidest. Es gibt <b>5 Enden</b>. Eins davon ist geheim. Klick auf den Text, um schneller zu lesen.</p>
+  <!-- ===== Grusel ===== -->
+  <section id="grusel" class="panel wide reveal">
+    <h2><span class="ico">🔦</span> Die dunkle Manege</h2>
+    <p>Das Licht ist ausgefallen, und du hast nur eine Taschenlampe. Im Zelt verstecken sich <b>6 unheimliche Dinge</b>. Halte den Lichtkegel auf etwas, bis der Ring voll ist, oder tipp drauf. Aber sieh dich ab und zu um ...</p>
     <div class="story-top">
       <button id="droneBtn" class="btn ghost small-btn" aria-pressed="false">🔇 Gruselmusik aus</button>
-      <span class="small">Enden gefunden: <b id="storyCount">0 / 5</b></span>
+      <button id="darkHint" class="btn ghost small-btn">💡 Tipp</button>
+      <div id="darkSlots" class="slots"></div>
     </div>
-    <div id="storyBox" class="story-box" data-scene="space">
-      <div id="storyScene" class="scene">🛰️</div>
-      <div id="storyText" class="story-text" aria-live="polite"></div>
-      <div id="storyChoices" class="choices"></div>
-      <div id="storyEnd" class="story-end" hidden>
-        <h3 id="endTitle"></h3>
-        <p id="endInfo"></p>
-        <button id="endRestart" class="btn">↻ Nochmal von vorn</button>
+    <div class="game-wrap dark-wrap">
+      <canvas id="darkCanvas" aria-label="Dunkles Zirkuszelt, das du mit der Taschenlampe absuchst"></canvas>
+      <div id="darkOverlay" class="game-overlay">
+        <h3 id="dkTitle"></h3>
+        <p id="dkText"></p>
+        <button id="dkBtn" class="btn big">Start</button>
       </div>
     </div>
-    <div class="story-meta">
-      <div><h4>Rucksack</h4><div id="storyInv" class="inv"></div></div>
-      <div><h4>Enden</h4><ul id="storyEnds" class="ends"></ul></div>
-    </div>
+    <p id="darkMsg" class="dark-msg" aria-live="polite"></p>
   </section>
 
   <!-- ===== Studio ===== -->
@@ -246,7 +242,7 @@
 <script src="js/stars.js"></script>
 <script src="js/main.js"></script>
 <script src="js/game.js"></script>
-<script src="js/story.js"></script>
+<script src="js/dark.js"></script>
 <script src="js/animator.js"></script>
 </body>
 </html>
